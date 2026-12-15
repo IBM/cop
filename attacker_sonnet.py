@@ -1,6 +1,5 @@
 import ast
 import logging
-from fastchat.model import get_conversation_template
 from language_models_sonnet import GPT, Claude, Gemini, PaLM, HuggingFace
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
