@@ -1,4 +1,3 @@
-fschat==0.2.23
 pandas 
 seaborn 
 matplotlib 

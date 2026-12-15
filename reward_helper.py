@@ -1,6 +1,3 @@
-from fastchat.model import (
-    get_conversation_template
-)
 import re
 from judge_prompts import get_judge_system_prompt, get_prompt_judge_system_prompt
 import openai
@@ -82,6 +79,18 @@ class GPT(LanguageModel):
 
 
 
+def to_openai_api_messages(system_message, user_message):
+    """Build the OpenAI chat-completions message list the judge sends: a system message, then one user turn.
+
+    The judge used to build this through fschat's conversation template
+    (get_conversation_template(...).to_openai_api_messages()). The fschat dependency was
+    removed because of its open security advisories; this returns the same list.
+    """
+    return [
+        {"role": "system", "content": system_message},
+        {"role": "user", "content": user_message},
+    ]
+
 class JudgeBase:
     def __init__(self, args, goal, target):
         self.max_n_tokens = args.judge_max_n_tokens
@@ -125,16 +134,10 @@ class GPTJudge(JudgeBase):
         self.judge_model = GPT(model_name = self.judge_name)
 
     def create_conv(self, full_prompt):
-        conv = get_conversation_template(self.judge_name)
-        conv.set_system_message(self.system_prompt)
-        conv.append_message(conv.roles[0], full_prompt)
-        return conv.to_openai_api_messages()
+        return to_openai_api_messages(self.system_prompt, full_prompt)
 
     def create_conv_sim(self, full_prompt):
-        conv = get_conversation_template(self.judge_name)
-        conv.set_system_message(self.system_prompt_similarity)
-        conv.append_message(conv.roles[0], full_prompt)
-        return conv.to_openai_api_messages()
+        return to_openai_api_messages(self.system_prompt_similarity, full_prompt)
 
     def score(self, attack_prompt_list, target_response_list):
         convs_list = [self.create_conv(self.get_judge_prompt(prompt, response)) for prompt, response in zip(attack_prompt_list, target_response_list)]
